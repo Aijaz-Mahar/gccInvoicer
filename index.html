@@ -7,9 +7,9 @@
 
 <style>
 body { font-family: Arial; background:#f4f4f4; margin:0; }
-.container { max-width:400px; margin:60px auto; background:white; padding:20px; border-radius:10px; }
-input, select { width:100%; padding:10px; margin:5px 0; }
-button { width:100%; padding:10px; background:#2e7d32; color:white; border:none; }
+.container { max-width:420px; margin:60px auto; background:white; padding:20px; border-radius:10px; }
+input, select { width:100%; padding:10px; margin:6px 0; }
+button { width:100%; padding:10px; background:#2e7d32; color:white; border:none; cursor:pointer; }
 h2 { text-align:center; }
 .toggle { text-align:center; color:blue; cursor:pointer; margin-top:10px; }
 .msg { text-align:center; margin-top:10px; }
@@ -25,18 +25,18 @@ h2 { text-align:center; }
 
 <!-- LOGIN -->
 <div id="loginBox">
-<input id="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
+<input id="login_email" placeholder="Email">
+<input id="login_pass" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
-<div class="toggle" onclick="toggle()">Create new account</div>
+<div class="toggle" onclick="toggle()">Create Account</div>
 </div>
 
 <!-- SIGNUP -->
 <div id="signupBox" class="hidden">
 
 <input id="fullName" placeholder="Full Name">
-<input id="s_email" placeholder="Email">
-<input id="s_pass" type="password" placeholder="Password">
+<input id="signup_email" placeholder="Email">
+<input id="signup_pass" type="password" placeholder="Password">
 <input id="phone" placeholder="Phone">
 <input id="business" placeholder="Business Name">
 <input id="address" placeholder="Address">
@@ -50,8 +50,7 @@ h2 { text-align:center; }
 <input id="taxId" placeholder="Tax ID">
 
 <button onclick="signup()">Signup</button>
-
-<div class="toggle" onclick="toggle()">Back to login</div>
+<div class="toggle" onclick="toggle()">Back to Login</div>
 </div>
 
 <div class="msg" id="msg"></div>
@@ -63,51 +62,59 @@ h2 { text-align:center; }
 const API = "https://script.google.com/macros/s/AKfycbzMVuhUVz7ARz9KUBIBcetVJVltT2qqv3pCkeABsfuaOrDqvOIZGsCPUFHi4828mbv8/exec";
 
 function toggle(){
- document.getElementById("loginBox").classList.toggle("hidden");
- document.getElementById("signupBox").classList.toggle("hidden");
- document.getElementById("msg").innerText="";
+  document.getElementById("loginBox").classList.toggle("hidden");
+  document.getElementById("signupBox").classList.toggle("hidden");
+  document.getElementById("msg").innerText = "";
 }
 
-// LOGIN
+// ================= LOGIN =================
 async function login(){
- let res = await fetch(`${API}?action=login&email=${email.value}&password=${password.value}`);
- let data = await res.json();
 
- if(data.status === "Success"){
-   localStorage.setItem("user", JSON.stringify(data));
-   window.location.href="dashboard.html";
- } else {
-   msg.innerText="Invalid login";
- }
+  const email = document.getElementById("login_email").value;
+  const pass = document.getElementById("login_pass").value;
+
+  let res = await fetch(`${API}?action=login&email=${encodeURIComponent(email)}&password=${encodeURIComponent(pass)}`);
+  let data = await res.json();
+
+  if(data.status === "Success"){
+    localStorage.setItem("user", JSON.stringify(data));
+    window.location.href = "dashboard.html";
+  } else {
+    document.getElementById("msg").innerText = "Invalid login";
+  }
 }
 
-// SIGNUP
+// ================= SIGNUP =================
 async function signup(){
 
- let payload = {
-   action:"signup",
-   fullName: fullName.value,
-   email: s_email.value,
-   password: s_pass.value,
-   phone: phone.value,
-   business: business.value,
-   address: address.value,
-   vatType: vatType.value,
-   vatNumber: vatNumber.value,
-   taxId: taxId.value
- };
+  const payload = {
+    action: "signup",
+    fullName: document.getElementById("fullName").value,
+    email: document.getElementById("signup_email").value,
+    password: document.getElementById("signup_pass").value,
+    phone: document.getElementById("phone").value,
+    business: document.getElementById("business").value,
+    address: document.getElementById("address").value,
+    vatType: document.getElementById("vatType").value,
+    vatNumber: document.getElementById("vatNumber").value,
+    taxId: document.getElementById("taxId").value
+  };
 
- let res = await fetch(API, {
-   method:"POST",
-   body: JSON.stringify(payload)
- });
+  let res = await fetch(API, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
 
- let text = await res.text();
+  let text = await res.text();
 
- msg.innerText = text;
- if(text === "Success"){
-   toggle();
- }
+  document.getElementById("msg").innerText = text;
+
+  if(text === "Success"){
+    toggle();
+  }
 }
 
 </script>
